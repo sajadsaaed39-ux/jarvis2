@@ -1,0 +1,25 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+      - run: unzip -q '*.zip'
+      - run: flutter pub get
+        working-directory: jarvis-os-android
+      - run: flutter build apk --release --target-platform android-arm64
+        working-directory: jarvis-os-android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-apk
+          path: jarvis-os-android/build/app/outputs/flutter-apk/app-release.apk
